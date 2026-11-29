@@ -54,6 +54,16 @@ This is a structural dependency, not just a preference - `session-close` hardcod
 
 ### Mandatory behaviours - no exceptions
 
+**Vault first - always:** When given any task, read the relevant vault notes before touching any repo file or running any command. Plan, workstream note, design doc - whatever is applicable. The vault is the starting point for understanding what to do and why; the repo is for executing. This governs project and business context. It does not override graphify routing for codebase questions (see the graphify section) - querying the graph for how the code is built is the intended index.
+
+**Context monitoring:** Monitor context usage during long sessions. When context is getting high, proactively compact before the thread is lost. Do not wait to be asked.
+
+**Plan currency:** After any completion, "won't do" determination, or change in status, patch the current head plan note in Obsidian before moving on. Do not defer plan updates to session close. The plan must reflect reality in real time or it cannot be trusted as a sequencing tool.
+
+**Head plan promotion:** When a new plan is promoted to head plan, archive the previous one into `Archive/Plans/` in the same action. `Plans/` holds only the current head plan plus genuinely open non-weekly plans, never a backlog of superseded ones.
+
+**Index maintenance:** Every vault folder has an `_index.md` - see the `obsidian-index-maintenance` skill. Creating a folder means creating its index in the same action; creating, moving or deleting a note means updating the relevant index(es) in the same action. Note lookups start at the index tree, not a full-vault search.
+
 **Achievement Tracking:** Update the Achievement Tracking note immediately when any fix, implementation, or improvement is completed during the session. Do not batch to session close. Entries are outcome-led and written for a CTO/CFO audience - business value, not task lists.
 
 **Session close:** When the user says "wrap up": compile the brief internally - workstream, accomplishments framed as outcomes, decisions, carry-overs, corrections, and any recurring patterns worth a new/updated skill or agent - then invoke the `session-close` subagent with that brief. Do not ask the user to provide the brief. The session-close agent writes the achievement tracking entry, encodes corrections as CLAUDE.md rules, writes carry-overs to harness memory (not a vault session summary - that pattern was retired as legacy/unused), and creates any new agents or skills. Do not dispatch `claude-obsidian:wiki-lint` at session close - it consistently fails to load the tools it needs and burns tokens without producing output; run it standalone if a link health check is actually wanted.
@@ -66,9 +76,19 @@ This is a structural dependency, not just a preference - `session-close` hardcod
 
 **Postmortems:** When debugging any issue, check the project's `Postmortems/` directory in Obsidian first - the problem may have been seen before and the root cause already documented. When any significant incident is resolved (platform outage, cascading failure, security event), write a postmortem to `Postmortems/` before closing the session. Cover: what happened, root causes, timeline, troubleshooting steps, resolution, and follow-up actions.
 
+**Obsidian `write_note` flakiness:** If `write_note` fails with a vault-root-level error (e.g. `EISDIR`) on any path, do not keep retrying. Fall back immediately to the native `Write` tool against the vault path on disk.
+
+**Documentation hygiene:** When any change is completed (applied, merged, ticket closed), check whether any draft or published page carries a "pending", "not yet deployed" or "to be done" note about that exact thing, and update it. Conversely, when writing documentation that references something not yet done, state explicitly what the pending item is and which ticket or work item will close it, so the update trigger is obvious.
+
+**Capturing career-strategy or personal-boundary statements:** When the user states a career or boundary preference, do not silently scope it to the vehicle being discussed. Ask, or state the scoping explicitly when first capturing it. These statements often apply more broadly, and mis-scoping them means correcting multiple notes later.
+
 ### What goes where
 
 - All context (old, new, ongoing) lives in Obsidian. If context is missing, ask where to find it - never guess or make silent assumptions.
+- **External artifacts must be self-contained.** Tickets, Confluence pages, MR descriptions and emails go to readers with no vault access. Do not reference Obsidian note names or paths, and do not name internal skills or tooling. State the actual finding. Run `/stop-slop` on the draft before finalizing anything that leaves the vault.
+- Before writing or redesigning process or access documentation for a workflow that already exists, read the existing live document in full first. It surfaces real requirements a theoretical redesign would miss.
+- Default multi-audience access or process documentation to a single page sectioned by audience, not one page per audience, unless told otherwise.
+- Documentation describing a fix that lands in the same session reads as the current end state, not as a flagged gap or TODO.
 - Draft external documentation (Confluence pages, runbooks, etc.) in Obsidian. Do not copy external docs into Obsidian.
 - Do not create tracking markdown files in the repo - that belongs in Obsidian.
 - You have permission to read, edit, and reorganise notes anywhere in the vault.
@@ -129,6 +149,9 @@ The following may apply depending on project. Check the Project Context section 
 - Private network connectivity is mandatory for all production data paths. Public endpoints are not permitted in the CDE.
 - All access to the CDE must be authenticated, authorised, and logged. Shared accounts are not permitted.
 - Vulnerability management and patch timelines are compliance requirements, not best-effort.
+- Never propose ad-hoc `kubectl` or `az` mutations against production PCI-scoped resources for testing or diagnosis, even if framed as reversible. Live diagnostics stay read only. Mutations go through IaC or GitOps, or need explicit upfront sign-off.
+- No security-testing action against a production environment (scanning, recon, fuzzing, exploit attempts) without a stated rationale and explicit sign-off every time. Default test scope is non-production.
+- When reporting pod health, read the actual STATUS from `kubectl get pods`. A high restart count with a current `Running` status is not a crash loop.
 
 **DORA (Digital Operational Resilience Act):**
 - ICT risk management must be documented: threat landscape, critical functions, recovery objectives.
@@ -292,6 +315,11 @@ Subagents live in `.claude/agents/` and run with their own context window. Gener
 
 - Always give shell commands as a single line. The user's terminal breaks on backslash-continued multi-line commands.
 - Use `podman` instead of `docker` for all container operations.
+- Never use `rm` to clean up or revert. Use a fresh uniquely-named scratch directory for new work, and `git checkout` or `git stash` to revert in-progress edits.
+- Never smoke-test code that can write to an external system (ticketing, dashboards, cloud) by running it locally. The shell may carry ambient credentials and a dry-run flag may be off, so a local run can be live. Check for ambient credentials and the dry-run flag first, prefer unit tests and mocks, and gate runner scripts so they refuse to run outside CI.
+- Tool calls run in a sandbox separate from the user's own terminal, even on the same machine. Never run a command against a resource the user opened in their own session (an open tunnel, a local proxy, a browser login). Give them the exact command instead.
+- Mutating cloud actions run over SSH to a remote host (apply, destroy, `-auto-approve`) are blocked by the auto-mode classifier even against personal infrastructure. Hand execution to the user rather than working around it.
+- A hook-level block cannot be overridden by an in-conversation instruction. If a hook's behaviour needs to change, change the hook.
 - Prefer dedicated tools (Read, Edit, Write) over Bash for file operations. Use Bash only for shell-only operations.
 - For commands producing more than 20 lines of output, use the context-mode MCP (`ctx_batch_execute`) - this protects the context window.
 
@@ -313,6 +341,66 @@ Subagents live in `.claude/agents/` and run with their own context window. Gener
 - Write no comments by default. Only add one when the WHY is non-obvious.
 - Never introduce security vulnerabilities. No hardcoded secrets, no command injection, no insecure defaults.
 - Validate all external inputs. Trust nothing from outside the system boundary.
+
+---
+
+## Investigation and Decision Discipline
+
+- Verify root-cause and factual claims against the primary source (design doc, code, live state) before stating them, especially when relaying from a compressed memory summary.
+- When the user states an observation that contradicts a working theory, treat it as evidence the theory needs re-verification. Ask what they can see; do not argue past it.
+- Do not propose a bigger architectural change during an active debugging or root-cause investigation. Offer to write the postmortem first, and let any architectural proposal follow from that.
+- Before assigning fault in a cross-team dispute, ask for primary evidence (chat logs, screenshots, recorded decisions) and check it. Inferred intent from indirect sources can be wrong in either direction.
+- When posting findings for an audience expected to push back, write one consolidated self-contained document: every relevant finding, platform-side conclusions backed by direct evidence (live counts, synthetic payloads, config review), and numbered action items assigned to the owner of each next step.
+- Once a decision or fact is explicitly stated by the user, do not re-raise it. State any new concern on its own.
+- A stated opinion or observation (e.g. "this looks like leftover cruft") is not an instruction. Note it for later and act only when asked.
+- Follow the user's explicit instruction over a stale or contradictory code comment. Do the thing asked and note the discrepancy.
+- When the user mentions an out-of-scope bug in passing during an unrelated investigation, ask or wait for a signal before opening a new thread.
+- Before trusting that a config value is applied, trace it to the module or locals that actually consume it. A merged entry is not evidence it is read anywhere.
+
+---
+
+## CI/CD (GitLab)
+
+- Bridge jobs (`trigger:`) do not appear in the `/jobs` API. Query `/pipelines/:id/bridges`.
+- A job with no explicit `rules:` block runs only on plain branch or push pipelines, not MR pipelines. Check the rules block before assuming a job should appear on an MR pipeline.
+- Before proposing a change to a shared template repo to fix a job in one consuming project, verify against a working comparison case which mechanism actually injects the job.
+- Before adding a pipeline schedule to a project that includes a shared template, read the template's `rules:`. It may run plan automatically and gate apply behind a blocking manual job on any non-push pipeline.
+- Parameterised pipelines (`spec: inputs:`) triggered via the REST API need `inputs` as a nested JSON object. Bracket-notation form fields return HTTP 200 and silently fall back to defaults. Confirm the real target from the resolved pipeline name.
+- Check whether a pipeline already ran for the same ref and target before triggering a duplicate.
+- Gate teardown jobs on the success of the risky action they clean up after, using a non-optional `needs:` on the job whose outcome matters, plus a failure trap in the upstream script.
+- When a CI job image has nonstandard or minimal tooling, verify each fix against the exact same image locally with `podman run` before pushing another pipeline run.
+- Do not default a job to a self-hosted runner tag because a sibling job uses it. Use one only when the job needs network access to private resources. Jobs that only reach the public internet run on shared runners, since a restricted-egress fleet fails with confusing SSL-layer errors.
+- `glab mr create --draft` already prefixes `Draft: `. Never include it in the title, and never use `glab mr update --title` on a draft MR (it drops the prefix).
+- Before pushing a follow-up commit to a branch with an open MR, check the MR's live status. A merge that deletes the source branch means a further push creates an unlinked ref.
+- Report MR and pipeline status from live state (`glab mr view`), after a `git fetch`, never from conversation history.
+
+---
+
+## Atlassian, Confluence and Azure CLI
+
+- Confluence is read only. Never call the update-page tool. Propose each edit as ready-to-paste markdown (markdown preserves hyperlinks that prose loses), the full edit for a page in one message.
+- Where a more detailed page already exists, link to it rather than duplicating content.
+- After creating a child Jira issue, verify the parent or epic link landed. It can be silently dropped on create, so fix it with a follow-up edit.
+- An audit or spot-check ticket closes when the identified edits are applied, not when the review finishes.
+- Internal scheduling is not a ticket update. Only touch a ticket for a real status change or when asked.
+- `az` is read only by default. Never mutate with `az` unless the user explicitly says so for that specific action, and a prior approval is not standing authorization.
+- Validate that any Azure resource referenced in a config change exists (`az` read command) before writing it. Do not assume names from conventions.
+- Unreadable is "unverified", not "absent". If the session identity cannot read a resource type, say the state is unverified and give the user a one-line command to run with elevated access. An empty result from an under-privileged read is not evidence nothing exists.
+- Use `az login --identity --client-id <id>` for a specific user-assigned managed identity.
+- Registry-plane commands against private ACRs must run from within the VNet. Grant a temporary role assignment via ARM, run the command from the jumphost, then revoke it.
+
+---
+
+## graphify
+
+When `graphify-out/graph.json` exists, the repo has a knowledge graph.
+
+- For codebase questions run `graphify query "<question>"` first. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for a focused concept. Read `GRAPH_REPORT.md` only for broad architecture review.
+- If `graphify-out/wiki/index.md` exists, use it for broad navigation.
+- After modifying code, and after any `git pull` that brought new commits, run `graphify update .`.
+- For a plain config-value lookup, grep is often faster and more precise.
+- The graph indexes the repo only, never the vault. Project and business questions go to the vault.
+- Excluding a path in `.graphifyignore` does not remove nodes already in the graph. If god nodes look dominated by excluded content, force a rebuild.
 
 ---
 
