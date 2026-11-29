@@ -198,8 +198,6 @@ If the session ends before a sync has been pushed, flag it explicitly as a carry
 
 ### Plugins
 
-### Plugins
-
 Plugins are installed at user scope and available across all projects. Install via `/plugin` in Claude Code, then `/reload-plugins`.
 
 | Plugin | Slug | What it provides |
@@ -209,6 +207,7 @@ Plugins are installed at user scope and available across all projects. Install v
 | context7 | `context7@claude-plugins-official` | Library docs MCP - fetches current docs for any framework/SDK. Use before debugging library errors |
 | claude-obsidian | `claude-obsidian@claude-obsidian-marketplace` | Full Obsidian wiki workflow. `/claude-obsidian:<skill-name>` |
 | obsidian | `obsidian@obsidian-skills` | Obsidian format/syntax skills. `/obsidian:<skill-name>` |
+| ponytail | `ponytail@ponytail` | YAGNI enforcement. `/ponytail` (full), `/ponytail lite`, `/ponytail ultra`. `/ponytail-review` for an over-engineering audit. |
 
 ## Skills
 
@@ -239,6 +238,13 @@ Skills are available globally via `~/.claude/skills/` symlink to `<scaffold-path
 | CI RBAC Gap | `/ci-rbac-gap` | CI job fails with an Azure 403/401/RoleAssignmentExists - identity forensics, role-assignment-as-code change, manual-grant collision handling |
 | Terraform State Account Private-Only | `/terraform-state-account-private-only` | Make a state-backend storage account private-endpoint-only without breaking consumers |
 | VAP Live Verification | `/vap-live-verification` | Prove a ValidatingAdmissionPolicy denies on a live AKS cluster: scratch copy with failurePolicy Fail, server-side dry-run requests, parameter-not-found exposure, edit-propagation check, cleanup by recorded PID. |
+| apt Stale Partial Index | `/apt-stale-partial-index` | `apt-get update` fails on one repo with "File has unexpected size" while curl of the same index is fine |
+| EDR Agent Kernel Module Diagnosis | `/edr-agent-kernel-module-diagnosis` | EDR agent on a cloud Ubuntu VM reports "partially protected" or "kernel not supported": unsupported kernel vs Secure Boot module rejection |
+| ArgoCD OCI Chart KV Credential | `/argocd-oci-chart-kv-credential` | Deploy a private OCI Helm chart via ArgoCD with a key-vault-synced credential (split-application pattern) |
+| Defender Finding Triage | `/defender-finding-triage` | Triage Defender for Cloud recommendations: false positive, deliberate exception, or real fix before ticketing |
+| Grafana Alert Noise Audit | `/grafana-alert-noise-audit` | Measure and cut Grafana alert noise from alert state history, replay scoping, verify |
+| Obsidian Index Maintenance | `/obsidian-index-maintenance` | Keep an `_index.md` in every vault folder; find notes by navigating indexes, not full-vault search |
+| Project Init | `/project-init` | First-session project configuration wizard |
 
 ### Agents
 
@@ -249,6 +255,7 @@ Subagents live in `.claude/agents/` and run with their own context window. Gener
 | `session-close` | User says "wrap up" | Achievement tracking entry, CLAUDE.md/memory updates, carry-overs to harness memory |
 | `terraform-preflight` | Before branch handoff | fmt, validate, docs, lock file checks |
 | `pci-impact` | Before any CDE-adjacent change | PCI DSS v4.0 impact assessment |
+| `ci-infra-investigator` | A CI pipeline hangs, times out, or is killed with no clear cause | Correlates job forensics against runner metrics to root-cause infra vs pipeline design vs code, then proposes and live-validates a fix |
 
 **Proposing new agents:** If a recurring multi-step pattern emerges across sessions - repeated tool sequences, consistent workflows, or work that benefits from context isolation - propose a new agent. State the pattern you have noticed, what the agent would do, and what overhead it removes. Do not wait to be asked.
 
