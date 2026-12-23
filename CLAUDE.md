@@ -226,10 +226,10 @@ Plugins are installed at user scope and available across all projects. Install v
 | Plugin | Slug | What it provides |
 |--------|------|-----------------|
 | context-mode | `context-mode@context-mode` | Context window protection - use `ctx_batch_execute` instead of Bash for any command producing >20 lines |
-| superpowers | `superpowers@claude-plugins-official` | Workflow meta-skills: plans, TDD, parallel agents, debugging. `/superpowers:<skill-name>` |
-| context7 | `context7@claude-plugins-official` | Library docs MCP - fetches current docs for any framework/SDK. Use before debugging library errors |
-| claude-obsidian | `claude-obsidian@claude-obsidian-marketplace` | Full Obsidian wiki workflow. `/claude-obsidian:<skill-name>` |
-| obsidian | `obsidian@obsidian-skills` | Obsidian format/syntax skills. `/obsidian:<skill-name>` |
+| superpowers | `superpowers@anthropic-plugin-directory` | Workflow meta-skills: plans, TDD, parallel agents, debugging. `/superpowers:<skill-name>` |
+| context7 | `context7@anthropic-plugin-directory` | Library docs MCP - fetches current docs for any framework/SDK. Use before debugging library errors |
+| claude-obsidian | `claude-obsidian@agricidaniel-claude-obsidian` | Full Obsidian wiki workflow. `/claude-obsidian:<skill-name>` |
+| obsidian | `obsidian@anthropic-plugin-directory` | Obsidian format/syntax skills. `/obsidian:<skill-name>` |
 | ponytail | `ponytail@ponytail` | YAGNI enforcement. `/ponytail` (full), `/ponytail lite`, `/ponytail ultra`. `/ponytail-review` for an over-engineering audit. |
 
 ## Skills

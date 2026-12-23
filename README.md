@@ -166,12 +166,12 @@ Versions below are a snapshot from whenever this table was last updated, not a l
 
 | Plugin | Slug | Source | Version | What it provides |
 |--------|------|--------|---------|-----------------|
-| context-mode | `context-mode@context-mode` | github: `mksglu/context-mode` | 1.0.151 | Context window protection MCP - runs commands and indexes output into a local FTS5 store; returns search results rather than raw output. Use `ctx_batch_execute` instead of Bash for any command producing more than ~20 lines. |
-| superpowers | `superpowers@claude-plugins-official` | github: `anthropics/claude-plugins-official` | 5.1.0 | Workflow meta-skills - structured plans, TDD, parallel agents, debugging, branch close-out. All invoked via `/superpowers:<skill-name>`. |
-| context7 | `context7@claude-plugins-official` | github: `anthropics/claude-plugins-official` | - | Library documentation MCP - fetches current docs for any framework or SDK directly from source. Use before debugging library-specific errors or checking current API syntax. |
-| claude-obsidian | `claude-obsidian@claude-obsidian-marketplace` | github: `AgriciDaniel/claude-obsidian` | 1.6.0 | Full Obsidian wiki workflow - ingest, lint, query, save, canvas. Invoked via `/claude-obsidian:<skill-name>`. |
-| obsidian | `obsidian@obsidian-skills` | github: `kepano/obsidian-skills` | 1.0.1 | Obsidian format and syntax skills - markdown, canvas JSON, CLI, bases. Invoked via `/obsidian:<skill-name>`. |
-| ponytail | `ponytail@ponytail` | github: `DietrichGebert/ponytail` | 4.8.3 | YAGNI enforcement and over-engineering review. Three modes: `/ponytail lite` (build it, name the lazier option), `/ponytail` (full ladder: YAGNI → stdlib → native → minimum), `/ponytail ultra` (deletion before addition, challenges requirements). |
+| context-mode | `context-mode@context-mode` | github: `mksglu/context-mode` | 2.2.24 | Context window protection MCP - runs commands and indexes output into a local FTS5 store; returns search results rather than raw output. Use `ctx_batch_execute` instead of Bash for any command producing more than ~20 lines. |
+| superpowers | `superpowers@anthropic-plugin-directory` | marketplace: `anthropic-plugin-directory` | 7.1.0 | Workflow meta-skills - structured plans, TDD, parallel agents, debugging, branch close-out. All invoked via `/superpowers:<skill-name>`. |
+| context7 | `context7@anthropic-plugin-directory` | marketplace: `anthropic-plugin-directory` | - | Library documentation MCP - fetches current docs for any framework or SDK directly from source. Use before debugging library-specific errors or checking current API syntax. |
+| claude-obsidian | `claude-obsidian@agricidaniel-claude-obsidian` | github: `AgriciDaniel/claude-obsidian` | 3.1.1 | Full Obsidian wiki workflow - ingest, lint, query, save, canvas. Invoked via `/claude-obsidian:<skill-name>`. |
+| obsidian | `obsidian@anthropic-plugin-directory` | marketplace: `anthropic-plugin-directory` | 1.2.1 | Obsidian format and syntax skills - markdown, canvas JSON, CLI, bases. Invoked via `/obsidian:<skill-name>`. |
+| ponytail | `ponytail@ponytail` | github: `DietrichGebert/ponytail` | 5.4.0 | YAGNI enforcement and over-engineering review. Three modes: `/ponytail lite` (build it, name the lazier option), `/ponytail` (full ladder: YAGNI → stdlib → native → minimum), `/ponytail ultra` (deletion before addition, challenges requirements). |
 
 ### Key Plugin Skills
 
